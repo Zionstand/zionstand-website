@@ -1,0 +1,8 @@
+{
+  // Preview-only config: single Worker with embedded files (no static assets upload).
+  "name": "zionstand-website",
+  "main": "src/embedded-entry.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

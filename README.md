@@ -34,3 +34,10 @@ Host the LMS at `learn.zionstand.com` as a separate Worker, with the marketing p
 - The company already uses this pattern (`staxis.zionstand.com`).
 - A separate Worker and D1 database can ship and fail independently, so the main site stays fast and always up.
 - Revisit only if SEO for course pages becomes the priority; then expose the public catalog on the main domain and keep the learner app on the subdomain.
+
+## Preview deploy without the assets API
+`wrangler.preview.jsonc` + `scripts/embed.mjs` bundle the built site into one Worker (about 330 KB). Used when the static-assets upload is not available, for example behind a credential proxy:
+```bash
+npm run build && node scripts/embed.mjs && npx wrangler deploy -c wrangler.preview.jsonc
+```
+The production config remains `wrangler.jsonc` (static assets binding).
