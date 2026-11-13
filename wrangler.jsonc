@@ -11,9 +11,9 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  "kv_namespaces": [{ "binding": "LEADS", "id": "edca5e3aa92c4923954aa1f1936eb197" }],
   "observability": { "enabled": true }
   // Optional, add after creating them in your Cloudflare account:
-  // "kv_namespaces": [{ "binding": "LEADS", "id": "<KV_NAMESPACE_ID>" }],
   // "routes": [{ "pattern": "zionstand.com", "custom_domain": true }, { "pattern": "www.zionstand.com", "custom_domain": true }],
   // Secrets (wrangler secret put): LEAD_WEBHOOK (URL that receives form submissions as JSON)
 }

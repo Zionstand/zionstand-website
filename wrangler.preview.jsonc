@@ -4,5 +4,6 @@
   "main": "src/embedded-entry.js",
   "compatibility_date": "2025-11-01",
   "workers_dev": true,
+  "kv_namespaces": [{ "binding": "LEADS", "id": "edca5e3aa92c4923954aa1f1936eb197" }],
   "observability": { "enabled": true }
 }
