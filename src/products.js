@@ -9,4 +9,12 @@ export const PRODUCTS = [
     check: "https://staxis.zionstand.com",
     state: "live",
   },
+  {
+    id: "sitestand",
+    name: "Sitestand",
+    tagline: "A Zionstand product.",
+    url: "https://sitestand.zionstand.com",
+    check: "https://sitestand.zionstand.com",
+    state: "live",
+  },
 ];
