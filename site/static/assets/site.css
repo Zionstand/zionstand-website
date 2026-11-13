@@ -118,3 +118,12 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--bad)}
 .gs .rv{transition:none}
 #approach-photo img{object-position:62% 40%}
 .photo.focus-right img{object-position:70% 35%}
+/* mobile overflow and layout-shift fixes */
+html{overflow-x:clip}
+.grid>*,.split>*,.feature>*,.contact-grid>*{min-width:0}
+.product-top{flex-wrap:wrap;row-gap:8px}
+.product-top .mono{min-width:0;overflow-wrap:anywhere}
+.chip[data-status-chip]{min-width:9.6rem;justify-content:flex-start}
+.status-bar{min-height:2.2rem}
+#status-summary,#status-time{min-height:1.4em}
+@media(max-width:760px){.product h3{font-size:1.7rem}.product{padding:22px}}
