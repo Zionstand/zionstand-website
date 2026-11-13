@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zionstand-website",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "build": { "command": "node scripts/build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+  // Optional, add after creating them in your Cloudflare account:
+  // "kv_namespaces": [{ "binding": "LEADS", "id": "<KV_NAMESPACE_ID>" }],
+  // "routes": [{ "pattern": "zionstand.com", "custom_domain": true }, { "pattern": "www.zionstand.com", "custom_domain": true }],
+  // Secrets (wrangler secret put): LEAD_WEBHOOK (URL that receives form submissions as JSON)
+}
