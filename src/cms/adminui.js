@@ -37,6 +37,8 @@ code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;wor
 
 const MARK = `<svg width="22" height="26" viewBox="0 0 40 48" aria-hidden="true"><path d="M2 2h36l-5 11H7z" fill="#c0141f"/><path d="M8 17h24l-4 10H12z" fill="#8f0f18"/><path d="M13 31h14l-7 15z" fill="#6d0b12"/></svg>`;
 
+export const CONFIRM_JS = "document.addEventListener('submit',function(e){var m=e.target.getAttribute&&e.target.getAttribute('data-confirm');if(m&&!window.confirm(m)){e.preventDefault()}},true);";
+
 export function nonce() {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/[+/=]/g, "");
 }
@@ -64,7 +66,7 @@ export function shell({ session, path, body, flash, title, nonceVal, script = ""
     return `<a class="nav${on ? " on" : ""}" href="${href}">${label}</a>`;
   }).join("");
   const f = flash ? `<div class="flash ${flash.type}" role="status">${esc(flash.text)}</div>` : "";
-  const inner = `<div class="shell"><aside class="side"><a class="brand" href="/admin/">${MARK}Zionstand</a>${nav}<a class="nav" href="/" target="_blank" rel="noopener">View site</a><div class="sp"></div><div class="small muted" style="padding:6px 12px">${esc(session.user.email)}</div><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="${esc(session.csrf)}"><button class="nav" type="submit">Log out</button></form></aside><main class="main">${f}${body}</main></div>${script ? `<script nonce="${nonceVal}">${script}</script>` : ""}`;
+  const inner = `<div class="shell"><aside class="side"><a class="brand" href="/admin/">${MARK}Zionstand</a>${nav}<a class="nav" href="/" target="_blank" rel="noopener">View site</a><div class="sp"></div><div class="small muted" style="padding:6px 12px">${esc(session.user.email)}</div><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="${esc(session.csrf)}"><button class="nav" type="submit">Log out</button></form></aside><main class="main">${f}${body}</main></div><script nonce="${nonceVal}">${CONFIRM_JS}${script}</script>`;
   return adminResponse(inner, { title, nonceVal });
 }
 
