@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-embedded
 .wrangler
 .dev.vars
-dist-embedded
+src/generated

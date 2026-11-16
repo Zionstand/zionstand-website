@@ -1,4 +1,8 @@
 import { PRODUCTS } from "./products.js";
+import { REDIRECTS, PAGES } from "./generated/site.js";
+import { handleAdmin } from "./cms/admin.js";
+import { handleBlog, sitemap } from "./cms/blog.js";
+import { servePage, notFound } from "./cms/render.js";
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
@@ -59,16 +63,51 @@ async function lead(request, env, kind) {
   return json({ ok: true });
 }
 
+async function media(env, key) {
+  if (!env.MEDIA || !/^\d{4}\/[\w-]+\.(png|jpg|gif|webp)$/.test(key)) return new Response("Not found", { status: 404 });
+  const o = await env.MEDIA.get(key);
+  if (!o) return new Response("Not found", { status: 404 });
+  return new Response(o.body, {
+    headers: {
+      "content-type": o.httpMetadata?.contentType || "application/octet-stream",
+      "cache-control": "public, max-age=31536000, immutable",
+      etag: o.httpEtag,
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'",
+    },
+  });
+}
+
+const ROBOTS = "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: https://zionstand.com/sitemap.xml\n";
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/api/status" && request.method === "GET") return status(request, ctx);
-    if (request.method === "POST") {
-      if (pathname === "/api/contact") return lead(request, env, "contact");
-      if (pathname === "/api/subscribe") return lead(request, env, "newsletter");
-      if (pathname === "/api/academy") return lead(request, env, "academy");
+    const url = new URL(request.url);
+    const p = url.pathname;
+
+    if (p.startsWith("/api/")) {
+      if (p === "/api/status" && request.method === "GET") return status(request, ctx);
+      if (request.method === "POST") {
+        if (p === "/api/contact") return lead(request, env, "contact");
+        if (p === "/api/subscribe") return lead(request, env, "newsletter");
+        if (p === "/api/academy") return lead(request, env, "academy");
+      }
+      return json({ ok: false, error: "Not found" }, 404);
     }
-    if (pathname.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
-    return env.ASSETS.fetch(request);
+
+    if (p === "/admin" || p.startsWith("/admin/")) return handleAdmin(request, env, url);
+    if (p.startsWith("/media/")) return media(env, p.slice(7));
+    if (p === "/insights" || p.startsWith("/insights/")) return handleBlog(request, env, url);
+    if (p === "/sitemap.xml") return sitemap(env);
+    if (p === "/robots.txt") return new Response(ROBOTS, { headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
+
+    const target = REDIRECTS[p] || REDIRECTS[p.endsWith("/") ? p : p + "/"];
+    if (target) return new Response(null, { status: 301, headers: { location: target } });
+
+    if (PAGES[p]) return servePage(env, p);
+    if (!p.endsWith("/") && PAGES[p + "/"]) return new Response(null, { status: 301, headers: { location: p + "/" + url.search } });
+
+    const res = await env.ASSETS.fetch(request);
+    return res.status === 404 ? notFound(env) : res;
   },
 };
