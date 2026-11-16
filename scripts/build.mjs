@@ -19,12 +19,21 @@ const SITE = "https://zionstand.com";
 const pages = readdirSync(join(root, "site/pages")).filter((f) => f.endsWith(".html"));
 const urls = [];
 
-const productCards = PRODUCTS.map((p) => `
-<article class="product" data-product="${p.id}">
-  <div class="product-top"><span class="chip live" data-status-chip="${p.id}"><i></i><b>Checking</b></span><span class="muted mono">${p.url.replace("https://", "")}</span></div>
-  <h3>${p.name}</h3><p>${p.tagline}</p>
-  <a class="link" href="${p.url}" target="_blank" rel="noopener">Open ${p.name} <span aria-hidden="true">&rarr;</span></a>
-</article>`).join("\n");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const productCards = PRODUCTS.map((p) => {
+  const soon = p.state === "soon";
+  const chip = soon
+    ? `<span class="chip soon"><i></i><b>Coming soon</b></span>`
+    : `<span class="chip live" data-status-chip="${p.id}"><i></i><b>Checking</b></span>`;
+  const href = p.ctaHref || p.url;
+  const ext = p.ctaHref ? "" : ` target="_blank" rel="noopener"`;
+  return `
+<article class="product${soon ? " soon" : ""}" data-product="${p.id}">
+  <div class="product-top">${chip}<span class="muted mono">${esc(p.url.replace("https://", ""))}</span></div>
+  <h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p>
+  <a class="link" href="${esc(href)}"${ext}>${esc(p.cta || "Open " + p.name)} <span aria-hidden="true">&rarr;</span></a>
+</article>`;
+}).join("\n");
 
 for (const f of pages) {
   const raw = readFileSync(join(root, "site/pages", f), "utf8");

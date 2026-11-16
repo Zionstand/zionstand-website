@@ -29,7 +29,7 @@ After deploy: attach `zionstand.com` and `www.zionstand.com` as custom domains (
 4. Leave WordPress running for a week, then shut it down.
 
 ## LMS decision: subdomain
-Host the LMS at `learn.zionstand.com` as a separate Worker, with the marketing page at `/academy/` on the main site.
+Host the LMS at `academy.zionstand.com` as a separate Worker, with the marketing page at `/academy/` on the main site.
 - Logins, sessions and payments need different security headers, caching and deploy cadence than a static brochure site.
 - The company already uses this pattern (`staxis.zionstand.com`).
 - A separate Worker and D1 database can ship and fail independently, so the main site stays fast and always up.
