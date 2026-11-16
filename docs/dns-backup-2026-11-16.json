@@ -1,0 +1,337 @@
+{
+  "zone": "zionstand.com",
+  "saved": "2026-11-16",
+  "count": 36,
+  "records": [
+    {
+      "id": "8a02cb1f1925b42394f191b0fdda6a17",
+      "type": "TXT",
+      "name": "853820._domainkey.zionstand.com",
+      "content": "\"k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDP9xII3HvV71t4/V0Pj97EpR8lD6rXTdXc08z8Dn4OFQFnPf/uANCtsBShMc3hzwYDJasCKE7fJbbwpp5bQyiQbUpJOOTU3PpaaSv/Usn7fT/2zlyb7m8RSYPopgsICCSx/XnPXWjNxsFPBWNlpv3RE4OAfBQMJJLskw2ulE/7IQIDAQAB\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "91996e90e084183cd792e8689f5a0822",
+      "type": "TXT",
+      "name": "_acme-challenge.zionstand.com",
+      "content": "\"QJKInH2BfTP0Ifq4iA2WY1fKmZ2N01ftby_i2xRF-y8\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "d6e2aeabb608f713b97fb606c7b463e7",
+      "type": "TXT",
+      "name": "_cpanel-dcv-test-record.zionstand.com",
+      "content": "\"_cpanel-dcv-test-record=HxVOX8CtmZx2sueByDPzL2OPomaMSiGpX1xMW7jW7oEpb4gSdULQQztsrx7ZDPLq\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "5e6640b8294c1550b0d82ba15d7e3cce",
+      "type": "TXT",
+      "name": "_dmarc.zionstand.com",
+      "content": "\"v=DMARC1; p=none;\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "607f674a7d31d188756c132eebaa0788",
+      "type": "TXT",
+      "name": "_vercel.zionstand.com",
+      "content": "\"vc-domain-verify=health-sight.zionstand.com,23a0be2093a6daceb62c\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "037d673bd1a4ede8553dbcd5e9b8ad4a",
+      "type": "AAAA",
+      "name": "admin.sitestand.zionstand.com",
+      "content": "100::",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "4b95269e2d414ba937537785615e8468",
+      "type": "CNAME",
+      "name": "api-staxis.zionstand.com",
+      "content": "staxis-backend-1.onrender.com",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "f6cc0b1f8623bd313753c27470367e14",
+      "type": "CNAME",
+      "name": "bounce-zem.zionstand.com",
+      "content": "cluster89.zeptomail.com",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "1234dff253a8b31fc3c76e71fec6a33a",
+      "type": "TXT",
+      "name": "cf-bounce._domainkey.zionstand.com",
+      "content": "\"v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k\" \"m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "6d4391cb720338142bf060b792b1a3bb",
+      "type": "MX",
+      "name": "cf-bounce.zionstand.com",
+      "content": "route3.mx.cloudflare.net",
+      "proxied": false,
+      "ttl": 1,
+      "priority": 23,
+      "comment": null
+    },
+    {
+      "id": "d25575edcf8a013958616623e27c7839",
+      "type": "MX",
+      "name": "cf-bounce.zionstand.com",
+      "content": "route2.mx.cloudflare.net",
+      "proxied": false,
+      "ttl": 1,
+      "priority": 52,
+      "comment": null
+    },
+    {
+      "id": "9990d89d64be2425be05a7b8493e6d28",
+      "type": "MX",
+      "name": "cf-bounce.zionstand.com",
+      "content": "route1.mx.cloudflare.net",
+      "proxied": false,
+      "ttl": 1,
+      "priority": 47,
+      "comment": null
+    },
+    {
+      "id": "e7c3f7a1b4daf74de051d4972e648dba",
+      "type": "TXT",
+      "name": "cf-bounce.zionstand.com",
+      "content": "\"v=spf1 include:_spf.mx.cloudflare.net ~all\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "45ac5a6782bcd225bb377877c077ca1d",
+      "type": "A",
+      "name": "cpanel.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "47409af603c6068e38249084f0ef5091",
+      "type": "A",
+      "name": "cpcalendars.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "78447c1debd88e9dcdcc7da4ffc2aac2",
+      "type": "A",
+      "name": "cpcontacts.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "f9ff9ba7b72b2183f6d21b7b2a0adfe6",
+      "type": "TXT",
+      "name": "default._domainkey.zionstand.com",
+      "content": "\"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3XEVaSt8C7vKzMmUROZeu1CYohBzQRDD7CGNrE8RkQaMPoww9ey5NwBTDSyjha1WwTNhLUAzoaqH2PKx3Kfcbkw6mc2PmF2/RMZx9/MypLadlyuMiBCK/KiHDmctp6mc5GrWcN/snb78/efAsgva/IuirgvAHRjiF+ofOkx7CcAUAnhztD5OCW1zk42K8eUvb\" \"Yi6un60WHpdXgooVOpwZsmfPp25FPbc7ued0cniQz6Mie5n2Tx6ijU0j4APMHDBpeTzrVxtk/xCvcMc9pKTzCr2Rh9ewApxhme3AH3/Rv/TEcvTkBi1DQlJ6UeX/dGcPTK6fPVwtINhESi0bcllBQIDAQAB;\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "8b52327b3b6b71ef30ec3ed7ef4eb8c4",
+      "type": "A",
+      "name": "ftp.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "e875d575fb124db1124b90701a0163f9",
+      "type": "CNAME",
+      "name": "health-sight.zionstand.com",
+      "content": "92cf20f41c9ff09c.vercel-dns-017.com",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "8f937a754fbe0d29f864ff99b40b32a1",
+      "type": "CNAME",
+      "name": "mail.zionstand.com",
+      "content": "zionstand.com",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "9047e81ea1c2ea52255190bef089d5ec",
+      "type": "A",
+      "name": "ns1.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "7c916c771ec0d42d1be2d4b3c5f07647",
+      "type": "A",
+      "name": "ns2.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "55d3d2f7c0020b22b6793329aa113e9e",
+      "type": "TXT",
+      "name": "resend._domainkey.zionstand.com",
+      "content": "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC4qt3akgwALIiCtueV38v2bnDW7yKqV2mB5qMzXMUkeKn8l0i4inIM+L68lOzyvCVRk8KQJeRPtGB4uVAJdwruMMHCF8NQkBN9HOfYGWNyrWfglxqKPL+tjXpTfgHLfZEPNTOZrkpjQGbAIUaYEzIZrdwiXSdKTF/hw7GUfpD47wIDAQAB\"",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "7055c2bf709e9bf869c9a50c57cfeca5",
+      "type": "A",
+      "name": "server1.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "e4cfddc814ed034bc01eae8b7fd1997f",
+      "type": "AAAA",
+      "name": "sitestand.zionstand.com",
+      "content": "100::",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "775f8e9113984d8a02ac96112f17164f",
+      "type": "CNAME",
+      "name": "staxis.zionstand.com",
+      "content": "553317b7aac0890a.vercel-dns-017.com",
+      "proxied": false,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "5e0c49ca68e917d45afdf2bf65b38d8e",
+      "type": "A",
+      "name": "webdisk.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "ef7d21f578613dfba6ba7f1489343ee3",
+      "type": "A",
+      "name": "webmail.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "bf07781c098ce13ce859f5bd14385a34",
+      "type": "A",
+      "name": "whm.zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "ccad778bdcd469b1baf535b76aaebf1e",
+      "type": "CNAME",
+      "name": "www.zionstand.com",
+      "content": "zionstand.com",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "f14cab2b01471150da1f727444261b1e",
+      "type": "TXT",
+      "name": "zionstand._domainkey.zionstand.com",
+      "content": "\"v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDLLpXF/OINVW0Lhb5z6PreNGd3hJfQJ021skOFjVmfqZjFKhYjk5ux4Ep8lBz4KPWTxBpVbRUpBFv8gtXlw+cBOcM/px2TzYEJmoql4BaDyFClwLMnZQrNqfkCQyrODHFpKW1MgbQJqAH5dFUeBgHkKdxj1PfzIO/W+C0dOil6uwIDAQAB\"",
+      "proxied": false,
+      "ttl": 600,
+      "comment": null
+    },
+    {
+      "id": "24292eea01e287637fc5a4d90190bc22",
+      "type": "A",
+      "name": "zionstand.com",
+      "content": "209.74.80.10",
+      "proxied": true,
+      "ttl": 1,
+      "comment": null
+    },
+    {
+      "id": "bad80afe2517aa1187101431539f002d",
+      "type": "MX",
+      "name": "zionstand.com",
+      "content": "mx3.zoho.com",
+      "proxied": false,
+      "ttl": 600,
+      "priority": 50,
+      "comment": null
+    },
+    {
+      "id": "20b18ffdd04169f1c9484d9ba63097bd",
+      "type": "MX",
+      "name": "zionstand.com",
+      "content": "mx.zoho.com",
+      "proxied": false,
+      "ttl": 600,
+      "priority": 10,
+      "comment": null
+    },
+    {
+      "id": "7596f0cb1e0a76787d166bac804f34c0",
+      "type": "MX",
+      "name": "zionstand.com",
+      "content": "mx2.zoho.com",
+      "proxied": false,
+      "ttl": 600,
+      "priority": 20,
+      "comment": null
+    },
+    {
+      "id": "9011ee05714dcb00df258996c70712c8",
+      "type": "TXT",
+      "name": "zionstand.com",
+      "content": "\"v=spf1 +a +mx +ip4:209.74.80.10 include:zohomail.com ~all\"",
+      "proxied": false,
+      "ttl": 3600,
+      "comment": null
+    }
+  ]
+}
