@@ -1,4 +1,7 @@
 node_modules
 dist
+dist-embedded
 .wrangler
 .dev.vars
+src/generated
+apps/academy/.wrangler

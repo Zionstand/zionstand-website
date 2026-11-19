@@ -1,36 +1,57 @@
-# Zionstand website
+# Zionstand
 
-Static site plus a small Cloudflare Worker (forms and live product status), deployed as a Worker with static assets.
+Two Cloudflare Workers in one repo.
 
-## Layout
-- `site/pages/*.html` page bodies (first line sets title and description)
-- `site/layout.html` shared header and footer
-- `site/static/` CSS, JS, images (copied to `dist/`)
-- `src/products.js` product list. Edit this to add products or change status.
-- `src/worker.js` handles `/api/status`, `/api/contact`, `/api/subscribe`, `/api/academy`
-- `scripts/build.mjs` builds `dist/`, sitemap, robots, security headers and WordPress redirects
+| | Main site | Academy (LMS) |
+|---|---|---|
+| URL | https://zionstand.com | https://academy.zionstand.com |
+| Worker | `zionstand-website` | `zionstand-academy` |
+| Code | `src/`, `site/`, `scripts/` | `apps/academy/` |
+| Database | D1 `zionstand-site` | D1 `zionstand-academy` |
+| Other | R2 `zionstand-media`, KV `zionstand-leads` | none |
 
-## Run and deploy
+Shared code (login, passwords, sessions, markdown, HTML escaping) lives in `shared/`.
+
+## Main site
+
+- Pages are written in `site/pages/*.html` and wrapped by `site/layout.html`. `npm run build` renders them into `src/generated/site.js` (not committed) and copies images, CSS and JS into `dist/`.
+- The Worker renders every page itself so admin edits apply on the server (no flash, no layout shift).
+- `src/products.js` is the product list (STAXIS, SiteStand, Academy). Edit it to add a product or change a status. Live products are health-checked by `/api/status`.
+- Any element marked `data-cms="key"` (text), `data-cms-href="key"` (link) or `data-cms-count="key"` (number) becomes editable in the admin under **Site content**. The built-in text is the fallback, so if the database is down the page still renders.
+
+### Admin: https://zionstand.com/admin/
+- **Blog posts**: write in Markdown with live preview, upload images, save as draft or publish. The newest three appear on the home page, all on `/insights/`. RSS at `/insights/rss.xml`; the sitemap updates automatically.
+- **Site content**: edit home page, contact details, footer and product card text. Clear a box to restore the original.
+- **Media**, **Team** (invite admins or editors with a one-time link), **My account**.
+- Layout, photos and new sections are changed in code.
+
+## Academy (LMS)
+
+Learners: sign up free, enrol in free courses, watch video and read text lessons, mark lessons complete, see progress. Staff at `/admin/`: create courses, modules and lessons, set price (0 is free), mark lessons as free previews, grant access to paid courses by email, create invite and password-reset links.
+
+Not built yet: online payment (Paystack or Flutterwave), certificates, and emailed password resets and verification (they need a sending key). Until then paid access is granted manually and reset links are shared by an admin.
+
+Video links: YouTube, Vimeo, Cloudflare Stream, or a direct `.mp4` link.
+
+## Run locally
 ```bash
 npm install
-npm run dev      # http://localhost:8787
-npm run deploy   # needs `npx wrangler login`
+npm run build
+npx wrangler d1 execute zionstand-site --local --file migrations/site/0001_init.sql -c wrangler.jsonc
+npx wrangler dev -c wrangler.jsonc                    # main site on :8787
+cd apps/academy && npx wrangler d1 execute zionstand-academy --local --file migrations/0001_init.sql -c wrangler.jsonc
+cd apps/academy && npx wrangler dev -c wrangler.jsonc  # academy on :8787/8788
 ```
-After deploy: attach `zionstand.com` and `www.zionstand.com` as custom domains (Workers dashboard, or uncomment `routes` in `wrangler.jsonc`). Keep `staxis.zionstand.com` DNS untouched.
 
-## Form delivery (pick one or both)
-- Store: create a KV namespace, add the `LEADS` binding in `wrangler.jsonc`.
-- Notify: `npx wrangler secret put LEAD_WEBHOOK` (URL that accepts the JSON, for example a Make or Zapier webhook).
+## Deploy
+```bash
+npm run build && node scripts/embed.mjs && npx wrangler deploy -c wrangler.preview.jsonc   # main site (what is live)
+cd apps/academy && npx wrangler deploy                                                      # academy
+```
+`wrangler.jsonc` is the standard static-assets configuration for the main site. `wrangler.preview.jsonc` bundles the assets into the Worker instead, which is what runs on zionstand.com today. Both must list the same bindings. D1 migrations are in `migrations/site/` and `apps/academy/migrations/`.
 
-## Cutover checklist
-1. Deploy and test on the `*.workers.dev` URL.
-2. Export anything you want to keep from WordPress (media library, users).
-3. Switch DNS for the apex and `www` to the Worker custom domains. Old URLs redirect via `_redirects`.
-4. Leave WordPress running for a week, then shut it down.
+## Backups
+`docs/dns-backup-2026-11-16.json` holds the DNS records from before the move from WordPress.
 
-## LMS decision: subdomain
-Host the LMS at `learn.zionstand.com` as a separate Worker, with the marketing page at `/academy/` on the main site.
-- Logins, sessions and payments need different security headers, caching and deploy cadence than a static brochure site.
-- The company already uses this pattern (`staxis.zionstand.com`).
-- A separate Worker and D1 database can ship and fail independently, so the main site stays fast and always up.
-- Revisit only if SEO for course pages becomes the priority; then expose the public catalog on the main domain and keep the learner app on the subdomain.
+## Form delivery
+Contact, newsletter and Academy-waitlist submissions are stored in KV `zionstand-leads`. To also forward them, set a webhook: `npx wrangler secret put LEAD_WEBHOOK`.

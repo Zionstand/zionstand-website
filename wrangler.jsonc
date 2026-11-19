@@ -7,13 +7,12 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    // The Worker serves every page itself (so admin edits apply server-side). Only /assets/* is served straight from static assets.
+    "run_worker_first": ["/*", "!/assets/*"]
   },
+  "kv_namespaces": [{ "binding": "LEADS", "id": "edca5e3aa92c4923954aa1f1936eb197" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "zionstand-site", "database_id": "5bb38f33-49cf-4c0a-b1f4-588ddc5ff96f", "migrations_dir": "migrations/site" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "zionstand-media" }],
   "observability": { "enabled": true }
-  // Optional, add after creating them in your Cloudflare account:
-  // "kv_namespaces": [{ "binding": "LEADS", "id": "<KV_NAMESPACE_ID>" }],
-  // "routes": [{ "pattern": "zionstand.com", "custom_domain": true }, { "pattern": "www.zionstand.com", "custom_domain": true }],
-  // Secrets (wrangler secret put): LEAD_WEBHOOK (URL that receives form submissions as JSON)
+  // Secrets (wrangler secret put): LEAD_WEBHOOK (optional URL that receives form submissions as JSON)
 }

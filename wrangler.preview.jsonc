@@ -1,0 +1,11 @@
+{
+  // Live config: single Worker with the static assets embedded (no static-assets upload API needed).
+  "name": "zionstand-website",
+  "main": "src/embedded-entry.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "LEADS", "id": "edca5e3aa92c4923954aa1f1936eb197" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "zionstand-site", "database_id": "5bb38f33-49cf-4c0a-b1f4-588ddc5ff96f" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "zionstand-media" }],
+  "observability": { "enabled": true }
+}
