@@ -29,7 +29,19 @@ Shared code (login, passwords, sessions, markdown, HTML escaping) lives in `shar
 
 Learners: sign up free, enrol in free courses, watch video and read text lessons, mark lessons complete, see progress. Staff at `/admin/`: create courses, modules and lessons, set price (0 is free), mark lessons as free previews, grant access to paid courses by email, create invite and password-reset links.
 
-Not built yet: online payment (Paystack or Flutterwave), certificates, and emailed password resets and verification (they need a sending key). Until then paid access is granted manually and reset links are shared by an admin.
+Not built yet: certificates, and emailed password resets and verification (they need a sending key). Until then reset links are shared by an admin.
+
+### Payments (Paystack)
+Paid courses use Paystack's hosted checkout (card, bank transfer, USSD) in naira. Until the key below is added, paid courses show "Request access" and admins grant access by hand.
+
+1. In Paystack, copy the **secret key** (start with the test key, `sk_test_...`).
+2. In Cloudflare: Workers & Pages, `zionstand-academy`, Settings, Variables and Secrets, add a **Secret** named `PAYSTACK_SECRET_KEY`. Never put it in the repo or in chat.
+3. In Paystack: Settings, API Keys & Webhooks, set the **Webhook URL** to `https://academy.zionstand.com/webhooks/paystack`.
+4. Make a test purchase with a Paystack test card. The admin Overview shows **TEST mode** or **LIVE**; swap in the `sk_live_...` key to go live.
+
+How it works: checkout creates an order (price taken from the database, in kobo), sends the buyer to Paystack, and access is granted only after the payment is verified with Paystack (on the return page) or by a signed webhook (HMAC-SHA512). The amount and currency must match the order. Granting access is atomic and safe to repeat. Orders are kept even if a course or student is deleted. Refunds are made in the Paystack dashboard; then use Remove access on the course page. The admin **Orders** tab lists every payment.
+
+Local testing without Paystack: put `PAYSTACK_SECRET_KEY=sk_test_x` and `PAYSTACK_API=http://localhost:9999` in `apps/academy/.dev.vars` (git-ignored) and run a mock server on that port.
 
 Video links: YouTube, Vimeo, Cloudflare Stream, or a direct `.mp4` link.
 
