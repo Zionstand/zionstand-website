@@ -72,3 +72,12 @@ cd apps/academy && npx wrangler deploy                                          
 
 ## Form delivery
 Contact, newsletter and Academy-waitlist submissions are stored in KV `zionstand-leads`. To also forward them, set a webhook: `npx wrangler secret put LEAD_WEBHOOK`.
+
+## Free workshop registration
+The page `/workshop/` takes registrations for the current free workshop (set in `src/workshop.js`, `EVENT`). Registrations go into D1 table `event_registrations` (one per email per event; registering again updates the row). Staff see them under **Workshop** in the admin and can download a CSV.
+
+1. Apply the migration once: `npx wrangler d1 execute zionstand-site --remote --file migrations/site/0003_workshop.sql -c wrangler.jsonc`
+2. Optional: add a variable `WORKSHOP_JOIN_URL` (the Zoom link, https only). Registrants then see the link after signing up, and it goes into the calendar invite at `/workshop/calendar.ics`, which carries reminders 1 day and 1 hour before. Without it, the invite says the link will follow by email.
+3. Optional: `LEAD_WEBHOOK` also receives each registration as JSON (`kind: "workshop"`), so an automation can send confirmation and reminder emails. The site itself sends no email.
+
+Registration closes at the end of the event (`EVENT.closesAt`). Link to the page with `?src=instagram` (or any tag) to see which channel brought each registration in the CSV.
