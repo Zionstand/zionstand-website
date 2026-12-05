@@ -29,7 +29,12 @@ Shared code (login, passwords, sessions, markdown, HTML escaping) lives in `shar
 
 Learners: sign up free, enrol in free courses, watch video and read text lessons, mark lessons complete, see progress. Staff at `/admin/`: create courses, modules and lessons, set price (0 is free), mark lessons as free previews, grant access to paid courses by email, create invite and password-reset links.
 
-Not built yet: certificates, and emailed password resets and verification (they need a sending key). Until then reset links are shared by an admin.
+Checkpoints and progress (migration `0003_learning.sql`):
+- **Quizzes and assignments.** Each module can have a checkpoint, edited from the course page (Checkpoint button on each module). Quizzes use a plain text format: `?` question, `-` wrong option, `*` correct option, `>` explanation. Learners can retake a quiz; the best score counts against the pass mark (default 70%). Assignments take a written answer and an optional https link.
+- **Completion and certificates.** A course is complete when every lesson is marked done, every quiz is passed and every assignment is submitted. The certificate is issued automatically and has a public verification page at `/certificates/ZA-XXXXXXXXXX`, printable to PDF.
+- **Admin.** **Progress** lists each course's learners, started and completed counts; open a course to see every learner's lessons, quiz scores, assignments, last activity and certificate, or download it as CSV. **Reviews** lists submitted assignments: mark passed, or send back with feedback (that holds the certificate until they resubmit).
+
+Not built yet: emailed password resets and verification (they need a sending key). Until then reset links are shared by an admin.
 
 ### Payments (Paystack)
 Paid courses use Paystack's hosted checkout (card, bank transfer, USSD) in naira. Until the key below is added, paid courses show "Request access" and admins grant access by hand.
