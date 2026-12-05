@@ -55,18 +55,28 @@
     const ts = $('#status-time'); if (ts) ts.textContent = 'Checked ' + new Date(d.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }).catch(() => chips.forEach(c => { c.className = 'chip'; $('b', c).textContent = 'Unavailable'; }));
   // forms
+  const src = new URLSearchParams(location.search).get('src');
+  if (src) $$('form[data-form] input[name=src]').forEach(i => { i.value = src.slice(0, 60); });
   $$('form[data-form]').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
-    const msg = $('.form-msg', f), btn = $('button[type=submit]', f), email = $('input[name=email]', f);
+    const msg = $('.form-msg', f), btn = $('button[type=submit]', f), email = $('input[name=email]', f), next = $('.form-next', f);
     msg.className = 'form-msg';
+    if (next) next.textContent = '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { email.setAttribute('aria-invalid', true); msg.textContent = 'Enter a valid email address, like name@company.com.'; msg.classList.add('err'); email.focus(); return; }
     email.removeAttribute('aria-invalid');
+    const consent = $('input[name=consent]', f);
+    if (consent && !consent.checked) { msg.textContent = 'Please tick the box so we can send you the joining link and reminders.'; msg.classList.add('err'); consent.focus(); return; }
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending...';
     try {
       const r = await fetch('/api/' + f.dataset.form, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong.');
       f.reset(); msg.textContent = f.dataset.success || 'Thank you. We will be in touch shortly.'; msg.classList.add('ok');
+      if (next) {
+        const add = (href, text, ghost) => { const a = document.createElement('a'); a.className = 'btn' + (ghost ? ' btn-ghost' : ''); a.href = href; a.textContent = text; if (/^https:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } next.appendChild(a); };
+        if (d.calendar && d.calendar.startsWith('/')) add(d.calendar, 'Add to my calendar');
+        if (d.join && /^https:\/\//.test(d.join)) add(d.join, 'Open the Zoom link', true);
+      }
     } catch (err) { msg.textContent = err.message + ' You can also email info@zionstand.com.'; msg.classList.add('err'); }
     btn.disabled = false; btn.textContent = label;
   }));

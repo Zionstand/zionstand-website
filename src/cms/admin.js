@@ -4,6 +4,7 @@ import * as A from "../../shared/auth.js";
 import { renderMarkdown } from "../../shared/markdown.js";
 import { SCHEMA } from "../generated/site.js";
 import { adminResponse, shell, nonce, csrfField } from "./adminui.js";
+import { workshopAdminBody, workshopCsv } from "../workshop.js";
 
 const SAFE_HREF = /^(\/|#|https:\/\/|http:\/\/|mailto:|tel:)/i;
 const MAX_IMG = 5 * 1024 * 1024;
@@ -324,6 +325,8 @@ export async function handleAdmin(request, env, url) {
     if (pm) return (await postEditor(env, ctx, Number(pm[1]))) || new Response("Not found", { status: 404 });
     if (path === "/admin/content") return contentPage(env, ctx);
     if (path === "/admin/media") return mediaPage(env, ctx);
+    if (path === "/admin/workshop") return shell({ ...ctx, body: await workshopAdminBody(env), title: "Workshop" });
+    if (path === "/admin/workshop.csv") return workshopCsv(env);
     if (path === "/admin/team") return session.user.role === "admin" ? teamPage(env, ctx, url) : forbidden();
     if (path === "/admin/account") return accountPage(ctx, ctx.flash);
     return new Response("Not found", { status: 404 });
