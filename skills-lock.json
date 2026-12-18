@@ -1,5 +1,10 @@
 {
   "skills": {
+    "algorithmic-art": {
+      "computedHash": "4a85abfeaa09f2dd2c4b76c85d57b65f61dc10d55c3cca245989cee8897c2be5",
+      "source": "../anthropics/skills",
+      "sourceType": "local"
+    },
     "design-taste-frontend": {
       "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
