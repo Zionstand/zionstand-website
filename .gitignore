@@ -5,3 +5,7 @@ dist-embedded
 .dev.vars
 src/generated
 apps/academy/.wrangler
+
+# third-party design skill (reinstall with: npx skills experimental_install)
+.claude/skills/
+.taste-skill/

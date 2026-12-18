@@ -26,7 +26,7 @@ export async function latestPostsHtml(env, limit = 3) {
     const { results } = await env.DB.prepare(
       "SELECT slug, title, excerpt, cover, body_md, published_at FROM posts WHERE status = 'published' ORDER BY published_at DESC LIMIT ?",
     ).bind(limit).all();
-    return results.map(postCard).join("");
+    return dispatchHtml(results);
   } catch (e) {
     console.error("latestPostsHtml failed", e?.message);
     return "";
@@ -37,7 +37,18 @@ export function postCard(p) {
   const cover = p.cover
     ? `<div class="post-cover"><img src="${esc(p.cover)}" alt="" width="1200" height="675" loading="lazy"></div>`
     : "";
-  return `<a class="card post-card rv" href="/insights/${esc(p.slug)}/">${cover}<span class="post-meta">${esc(fmtDate(p.published_at))} &middot; ${readingMinutes(p.body_md)} min read</span><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="link">Read article <span aria-hidden="true">&rarr;</span></span></a>`;
+  return `<a class="card post-card rv" href="/insights/${esc(p.slug)}/">${cover}<span class="post-meta">${esc(fmtDate(p.published_at))} &middot; ${readingMinutes(p.body_md)} min read</span><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><span class="link">Read article</span></a>`;
+}
+
+// Home page: the newest article leads, the others follow as a short list (news of unequal weight).
+function dispatchHtml(posts) {
+  if (!posts.length) return "";
+  const meta = (p) => `<span class="post-meta">${esc(fmtDate(p.published_at))} &middot; ${readingMinutes(p.body_md)} min read</span>`;
+  const [first, ...rest] = posts;
+  const cover = first.cover ? `<div class="post-cover"><img src="${esc(first.cover)}" alt="" width="1200" height="675" loading="lazy"></div>` : "";
+  const lead = `<a class="lead-post" href="/insights/${esc(first.slug)}/">${cover}<div>${meta(first)}<h3>${esc(first.title)}</h3><p>${esc(first.excerpt)}</p></div></a>`;
+  const list = rest.length ? `<div class="rest">${rest.map((p) => `<a class="item" href="/insights/${esc(p.slug)}/">${meta(p)}<h3>${esc(p.title)}</h3></a>`).join("")}</div>` : "";
+  return lead + list;
 }
 
 function rewriter(ov, latest) {

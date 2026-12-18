@@ -11,17 +11,8 @@
   if (useGsap) {
     const { gsap, ScrollTrigger } = window; gsap.registerPlugin(ScrollTrigger);
     document.documentElement.classList.add('gs');
-    const hero = $('.hero');
-    if (hero) {
-      gsap.timeline({ defaults: { ease: 'power3.out', duration: .9 } })
-        .from('.hero .eyebrow', { y: 20, opacity: 0 })
-        .from('.hero h1', { y: 44, opacity: 0, duration: 1.1 }, '-=.6')
-        .from('.hero .lead', { y: 28, opacity: 0 }, '-=.7')
-        .from('.hero .cta > *', { y: 22, opacity: 0, stagger: .1 }, '-=.6')
-        .from('.hero-stack path', { y: -40, opacity: 0, stagger: .15, duration: 1 }, 0.2);
-      gsap.to('.hero-stack', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-    }
-    ScrollTrigger.batch('.rv', { start: 'top 88%', once: true, onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: .9, stagger: .12, ease: 'power3.out', overwrite: true, onComplete: () => els.forEach(e => e.classList.add('in')) }) });
+    // The opening (headline, offer, main button) is never animated: it is readable the moment the page paints.
+    ScrollTrigger.batch('.rv', { start: 'top 88%', once: true, onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: .45, stagger: .05, ease: 'power2.out', overwrite: true, onComplete: () => els.forEach(e => e.classList.add('in')) }) });
     $$('.photo').forEach(ph => {
       const img = $('img', ph); if (!img) return;
       gsap.fromTo(img, { scale: 1.18, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: ph, start: 'top bottom', end: 'bottom top', scrub: .6 } });

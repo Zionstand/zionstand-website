@@ -34,9 +34,9 @@ const productCards = PRODUCTS.map((p) => {
   const ext = p.ctaHref ? "" : ` target="_blank" rel="noopener"`;
   return `
 <article class="product${soon ? " soon" : ""}" data-product="${p.id}">
-  <div class="product-top">${chip}<span class="muted mono">${esc(p.url.replace("https://", ""))}</span></div>
-  <h3>${esc(p.name)}</h3><p data-cms="product.${p.id}.text" data-cms-label="${esc(p.name)}: description">${esc(p.tagline)}</p>
-  <a class="link" href="${esc(href)}"${ext}><span data-cms="product.${p.id}.cta" data-cms-label="${esc(p.name)}: link text">${esc(p.cta || "Open " + p.name)}</span> <span aria-hidden="true">&rarr;</span></a>
+  <div><h3>${esc(p.name)}</h3><span class="domain">${esc(p.url.replace("https://", ""))}</span></div>
+  <p data-cms="product.${p.id}.text" data-cms-label="${esc(p.name)}: description">${esc(p.tagline)}</p>
+  <div class="product-side">${chip}<a class="link" href="${esc(href)}"${ext}><span data-cms="product.${p.id}.cta" data-cms-label="${esc(p.name)}: link text">${esc(p.cta || "Open " + p.name)}</span></a></div>
 </article>`;
 }).join("\n");
 
