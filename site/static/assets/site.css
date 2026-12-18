@@ -131,3 +131,9 @@ form label.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;fo
 .burger[aria-expanded=true] i:first-child{transform:translateY(4px) rotate(45deg)}.burger[aria-expanded=true] i:last-child{transform:translateY(-4px) rotate(-45deg)}}
 @media(max-width:640px){.hero h1.poster{font-size:8.7vw}.g2,.g3,.g4,.foot-grid,.process,.product{grid-template-columns:1fr}.cols-list{columns:1}.inline-form{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.hero-photo{width:100%;opacity:.25;mask-image:none}.row-item{grid-template-columns:1fr}.cta .btn{flex:1 1 100%}.photo.banner{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+/* hero art: canvas sits behind the text, never changes layout */
+.hero-art{position:relative;overflow:hidden;isolation:isolate;min-height:clamp(500px,76vh,740px);display:flex;align-items:center}
+.hero-art>.wrap{position:relative;z-index:1}
+.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;opacity:0;transition:opacity .6s ease}
+.hero-art canvas.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.hero-art canvas{transition:none}}

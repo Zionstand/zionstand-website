@@ -17,8 +17,11 @@ cpSync(join(root, "site/static"), out, { recursive: true });
 mkdirSync(join(out, "assets/vendor"), { recursive: true });
 for (const f of ["gsap.min.js", "ScrollTrigger.min.js"]) cpSync(join(root, "node_modules/gsap/dist", f), join(out, "assets/vendor", f));
 
+// Hero art: the shared generative core plus the small glue that runs it on the homepage.
+writeFileSync(join(out, "assets/hero-art.js"), readFileSync(join(root, "tools/hero-art/zdt-flow.js"), "utf8") + readFileSync(join(root, "site/hero-art-glue.js"), "utf8"));
+
 const hash = (f) => createHash("md5").update(readFileSync(join(out, f))).digest("hex").slice(0, 8);
-const V = { css: hash("assets/site.css"), js: hash("assets/site.js"), gsap: hash("assets/vendor/gsap.min.js") };
+const V = { css: hash("assets/site.css"), js: hash("assets/site.js"), gsap: hash("assets/vendor/gsap.min.js"), art: hash("assets/hero-art.js") };
 const SITE = "https://zionstand.com";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -52,7 +55,7 @@ for (const f of readdirSync(join(root, "site/pages")).filter((f) => f.endsWith("
   const slug = f.replace(".html", "");
   const path = slug === "index" ? "/" : slug === "404" ? "/404" : `/${slug}/`;
   const title = m ? m[1] : "Zionstand Digital Technologies";
-  const body = raw.replace(/^<!--title:.*?-->\n?/, "").replaceAll("{{PRODUCT_CARDS}}", productCards);
+  const body = raw.replace(/^<!--title:.*?-->\n?/, "").replaceAll("{{PRODUCT_CARDS}}", productCards).replaceAll("{{v_art}}", V.art);
   pages[path] = render(layout, {
     title: slug === "index" ? title : `${title} | Zionstand`,
     desc: m ? m[2] : "", canonical: SITE + (path === "/404" ? "/" : path), path, body,
