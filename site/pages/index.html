@@ -16,22 +16,24 @@
   <div class="stat"><b data-count="99" data-suffix="%" data-cms-count="home.stat4.n" data-cms-label="Stat 4: number">99%</b><span data-cms="home.stat4.l" data-cms-label="Stat 4: label">Client satisfaction</span></div>
 </div></div></section>
 
-<section class="section"><div class="wrap">
-  <div class="sec-head rv"><h2 data-cms="home.what.title" data-cms-label="What we do: heading">What we do</h2><p data-cms="home.what.lead" data-cms-label="What we do: paragraph">We believe technology should simplify complexity. We turn complex technology challenges into seamless solutions that drive meaningful business outcomes.</p></div>
-  <div class="rows rv">
-    <div class="row-item"><h3>Architecture-as-a-Service</h3><p>Transform your enterprise architecture into a competitive advantage.</p><a class="link" href="/services/#aaas">See details</a></div>
-    <div class="row-item"><h3>DevOps transformation</h3><p>Accelerate your delivery pipeline with our comprehensive DevOps solutions.</p><a class="link" href="/services/#devops-overview">See details</a></div>
-    <div class="row-item"><h3>Digital transformation</h3><p>Navigate your digital journey with a partner who understands both technology and people.</p><a class="link" href="/services/#digital">See details</a></div>
+<section class="orb-story dark" id="what-we-do" data-orb-story data-orb-src="/assets/orb-three.js?v={{v_orb}}">
+  <div class="orb-pin">
+    <div class="orb-poster" aria-hidden="true"></div>
+    <canvas class="orb-canvas" aria-hidden="true"></canvas>
+    <div class="wrap orb-grid">
+      <div class="orb-stack">
+        <div class="beat beat-intro">
+          <h2 data-cms="home.what.title" data-cms-label="What we do: heading">What we do</h2>
+          <p data-cms="home.what.lead" data-cms-label="What we do: paragraph">We believe technology should simplify complexity. We turn complex technology challenges into seamless solutions that drive meaningful business outcomes.</p>
+        </div>
+        <article class="beat"><h3>Architecture-as-a-Service</h3><p>Transform your enterprise architecture into a competitive advantage.</p><a class="link" href="/services/#aaas">See details</a></article>
+        <article class="beat"><h3>DevOps transformation</h3><p>Accelerate your delivery pipeline with our comprehensive DevOps solutions.</p><a class="link" href="/services/#devops-overview">See details</a></article>
+        <article class="beat"><h3>Digital transformation</h3><p>Navigate your digital journey with a partner who understands both technology and people.</p><a class="link" href="/services/#digital">See details</a></article>
+      </div>
+      <div class="orb-rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
   </div>
-</div></section>
-
-<section class="section dark" id="products"><div class="wrap">
-  <div class="sec-head rv"><h2 data-cms="home.products.title" data-cms-label="Products: heading">Built by Zionstand</h2><p data-cms="home.products.lead" data-cms-label="Products: paragraph">Our own software, with live status so you can see it is running.</p></div>
-  <div class="status-bar rv"><span class="chip" id="status-dot"><i></i><b>Live status</b></span><span id="status-summary">Checking systems...</span><span id="status-time"></span></div>
-  <div class="products rv">
-{{PRODUCT_CARDS}}
-  </div>
-</div></section>
+</section>
 
 <section class="section"><div class="wrap">
   <div class="sec-head rv"><h2>Four pillars of successful transformation</h2><p>Technology alone does not transform an organisation. We work on people, culture, process and technology together.</p></div>
@@ -43,6 +45,14 @@
       <div class="step rv"><h3>Technology innovation</h3><p>We implement solutions that drive real business value.</p></div>
     </div>
     <div class="photo rv" id="approach-photo"><img src="/assets/photos/meeting.jpg" alt="A consultant presenting to a client team around a table" loading="lazy" width="1000" height="667"></div>
+  </div>
+</div></section>
+
+<section class="section dark" id="products"><div class="wrap">
+  <div class="sec-head rv"><h2 data-cms="home.products.title" data-cms-label="Products: heading">Built by Zionstand</h2><p data-cms="home.products.lead" data-cms-label="Products: paragraph">Our own software, with live status so you can see it is running.</p></div>
+  <div class="status-bar rv"><span class="chip" id="status-dot"><i></i><b>Live status</b></span><span id="status-summary">Checking systems...</span><span id="status-time"></span></div>
+  <div class="products rv">
+{{PRODUCT_CARDS}}
   </div>
 </div></section>
 
@@ -65,3 +75,4 @@
 
 <section class="section dark"><div class="wrap" style="max-width:820px"><h2 class="rv" data-cms="home.cta.title" data-cms-label="Bottom call to action: heading">Ready to simplify your technology?</h2><p class="rv" style="margin:16px 0 30px;color:var(--soft);font-size:1.15rem" data-cms="home.cta.lead" data-cms-label="Bottom call to action: paragraph">Tell us what you are trying to achieve. We reply within one business day.</p><a class="btn rv" href="/contact/"><span data-cms="home.cta.button" data-cms-label="Bottom call to action: button text">Start a conversation</span></a></div></section>
 <script src="/assets/hero-art.js?v={{v_art}}" defer></script>
+<script src="/assets/orb-story.js?v={{v_orbjs}}" defer></script>

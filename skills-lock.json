@@ -11,6 +11,26 @@
       "skillPath": "skills/taste-skill/SKILL.md",
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
+    },
+    "no-ai-design-slop": {
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "optimize-web-animations": {
+      "computedHash": "6de055f884822f1117010d24e1e678f0cfd2d24e527abce0ea75bd34d3d48718",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "scroll-3d-scene-tour": {
+      "computedHash": "2f42b81b40920dd186d01afdd309f4e417330cace9b1b4b867d8f69280933c6d",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "scroll-world-storytelling": {
+      "computedHash": "6587379aa49ae8972bba02f10e3091b191c953f22ff77c6ff792e06aa0aac8dd",
+      "source": "../mengto/skills",
+      "sourceType": "local"
     }
   },
   "version": 2
