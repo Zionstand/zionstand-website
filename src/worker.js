@@ -3,6 +3,7 @@ import { REDIRECTS, PAGES } from "./generated/site.js";
 import { handleAdmin } from "./cms/admin.js";
 import { handleBlog, sitemap } from "./cms/blog.js";
 import { servePage, notFound } from "./cms/render.js";
+import { registerWorkshop, workshopCalendar } from "./workshop.js";
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
@@ -91,6 +92,7 @@ export default {
         if (p === "/api/contact") return lead(request, env, "contact");
         if (p === "/api/subscribe") return lead(request, env, "newsletter");
         if (p === "/api/academy") return lead(request, env, "academy");
+        if (p === "/api/workshop") return registerWorkshop(request, env);
       }
       return json({ ok: false, error: "Not found" }, 404);
     }
@@ -99,6 +101,7 @@ export default {
     if (p.startsWith("/media/")) return media(env, p.slice(7));
     if (p === "/insights" || p.startsWith("/insights/")) return handleBlog(request, env, url);
     if (p === "/sitemap.xml") return sitemap(env);
+    if (p === "/workshop/calendar.ics") return workshopCalendar(env);
     if (p === "/robots.txt") return new Response(ROBOTS, { headers: { "content-type": "text/plain", "cache-control": "public, max-age=3600" } });
 
     const target = REDIRECTS[p] || REDIRECTS[p.endsWith("/") ? p : p + "/"];

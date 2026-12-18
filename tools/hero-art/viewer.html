@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<!-- Built from the algorithmic-art skill viewer template. Internal tool, not deployed. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZDT Flow explorer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="./zdt-flow.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .canvas-area {
+                padding: 20px;
+            }
+        }
+    
+        .control-group select,.control-section select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--anthropic-light-gray);background:var(--anthropic-light);font:inherit;font-size:14px}
+        .button + .button{margin-top:8px}
+        .hint{font-size:12px;color:var(--anthropic-mid-gray);line-height:1.4;margin-top:8px}
+        #canvas-container{background:#0b0c10}
+        .canvas-area{position:sticky;top:20px;align-self:flex-start}
+        @media (max-width:600px){.canvas-area{position:static}}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>ZDT Flow</h1>
+            <div class="subtitle">Complexity resolving into order. Internal explorer for the zionstand.com hero. Not part of the live site.</div>
+
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="7" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Frame</h3>
+                <select id="frame" onchange="setFrame(this.value)">
+                    <option value="desktop">Desktop 1600 x 900</option>
+                    <option value="tablet">Tablet 820 x 900</option>
+                    <option value="phone">Phone 390 x 760</option>
+                </select>
+                <div class="hint" id="lines-drawn"></div>
+                <label class="hint" style="display:block;margin-top:12px;font-size:13px;color:var(--anthropic-dark)"><input type="checkbox" id="protect" onchange="toggleProtect(this.checked)"> Show text protection (veil and scrim)</label>
+                <div class="hint">Off by default so you judge the raw artwork. The hero preview always applies the veil and scrim sliders.</div>
+            </div>
+
+            <div class="control-section">
+                <h3>Parameters</h3>
+                <div id="param-list"></div>
+            </div>
+
+            <div class="control-section">
+                <h3>Colors</h3>
+                <div id="color-list"></div>
+            </div>
+
+            <div class="control-section">
+                <h3>Actions</h3>
+                <button class="button" onclick="regenerate()">Regenerate</button>
+                <button class="button secondary" id="pause-btn" onclick="togglePause()">Pause</button>
+                <button class="button tertiary" onclick="downloadPng()">Download PNG</button>
+                <button class="button" style="background:#141413" onclick="openHeroPreview()">Open hero preview</button>
+                <button class="button secondary" onclick="resetParameters()">Reset</button>
+                <div class="hint">Hero preview opens the real homepage hero text over this artwork, with the current settings.</div>
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <div id="canvas-container"><div class="loading" style="color:#b0aea5;padding:40px">Initializing generative art...</div></div>
+        </div>
+    </div>
+
+    <script>
+        // The algorithm lives in zdt-flow.js so the live hero can use the exact same code without p5.
+        // Randomness is owned by that file (one seeded generator), so a seed always gives the same artwork.
+        const FRAMES = { desktop: [1600, 900], tablet: [820, 900], phone: [390, 760] };
+        const SPEC = [
+            ['lines', 'Line count', 200, 2400, 50],
+            ['speed', 'Current speed', 0, 1.5, 0.05],
+            ['turbulence', 'Turbulence', 0, 1.5, 0.05],
+            ['streams', 'Streams (lanes)', 12, 96, 1],
+            ['resolve', 'Resolved by (across width)', 0.3, 1, 0.02],
+            ['accent', 'Accent lines (%)', 0, 12, 0.5],
+            ['spread', 'Ribbon width', 0, 1, 0.05],
+            ['weight', 'Line weight (px)', 0.5, 2, 0.1],
+            ['push', 'Cursor push', 0, 1, 0.05],
+            ['veil', 'Text veil (all over)', 0, 0.9, 0.05],
+            ['scrim', 'Text scrim (left side)', 0, 0.9, 0.05]
+        ];
+        const COLORS = [['ink', 'Background'], ['paper', 'Lines'], ['red', 'Accent lines']];
+        const DEFAULTS = { ...ZdtFlow.DEFAULTS };
+
+        function readHash() {
+            const p = { ...DEFAULTS }, q = new URLSearchParams(location.hash.slice(1));
+            for (const [k, v] of q) { if (k in p) p[k] = typeof DEFAULTS[k] === 'number' ? parseFloat(v) : v; }
+            return p;
+        }
+        function writeHash() {
+            const q = new URLSearchParams();
+            for (const k in DEFAULTS) if (shown(k) !== DEFAULTS[k]) q.set(k, shown(k));
+            history.replaceState(null, '', '#' + q.toString());
+        }
+
+        // Text protection (veil and scrim) is hidden in the explorer unless switched on, but always travels to the hero preview.
+        const start = readHash(), prot = { veil: start.veil, scrim: start.scrim };
+        const flow = ZdtFlow.create({ ...start, veil: 0, scrim: 0 });
+        let params = flow.params, paused = false, frameName = 'desktop', protect = false;
+        const shown = (k) => (k in prot ? prot[k] : params[k]);
+        function applyProtect() { flow.set({ veil: protect ? prot.veil : 0, scrim: protect ? prot.scrim : 0 }); }
+        function toggleProtect(on) { protect = on; applyProtect(); }
+
+        function buildControls() {
+            document.getElementById('param-list').innerHTML = SPEC.map(([k, label, min, max, step]) =>
+                `<div class="control-group"><label>${label}</label><div class="slider-container">
+                <input type="range" id="${k}" min="${min}" max="${max}" step="${step}" value="${shown(k)}" oninput="updateParam('${k}', this.value)">
+                <span class="value-display" id="${k}-value">${shown(k)}</span></div></div>`).join('');
+            document.getElementById('color-list').innerHTML = COLORS.map(([k, label]) =>
+                `<div class="color-group"><label>${label}</label><div class="color-picker-container">
+                <input type="color" id="${k}" value="${params[k]}" onchange="updateColor('${k}', this.value)">
+                <span class="color-value" id="${k}-value">${params[k]}</span></div></div>`).join('');
+        }
+
+        function setup() {
+            const c = createCanvas(...FRAMES.desktop);
+            c.parent('canvas-container');
+            pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+            document.querySelector('.loading').style.display = 'none';
+            flow.resize(width, height);
+            buildControls(); updateSeedDisplay(); setFrame('desktop');
+        }
+
+        function draw() {
+            const inside = mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height;
+            flow.pointer(mouseX, mouseY, inside);
+            const dt = Math.min(0.05, deltaTime / 1000);
+            flow.update(paused ? 0 : dt, dt);
+            flow.draw(drawingContext);
+        }
+
+        function setFrame(name) {
+            frameName = name; const [w, h] = FRAMES[name];
+            resizeCanvas(w, h); flow.resize(w, h);
+            document.getElementById('frame').value = name;
+            document.getElementById('canvas-container').style.maxWidth = Math.min(w, 1000) + 'px';
+            document.getElementById('lines-drawn').textContent = 'Lines drawn at this size: ' + flow.linesDrawn;
+            flow.update(0); document.getElementById('lines-drawn').textContent = 'Lines drawn at this size: ' + flow.linesDrawn;
+        }
+
+        // UI handlers
+        function updateParam(k, v) {
+            if (k in prot) { prot[k] = parseFloat(v); applyProtect(); } else flow.set({ [k]: parseFloat(v) });
+            document.getElementById(k + '-value').textContent = v; writeHash();
+            document.getElementById('lines-drawn').textContent = 'Lines drawn at this size: ' + flow.linesDrawn;
+        }
+        function updateColor(k, v) { flow.set({ [k]: v }); document.getElementById(k + '-value').textContent = v; writeHash(); }
+
+        // Seed controls (always present)
+        function updateSeedDisplay() { document.getElementById('seed-input').value = params.seed; writeHash(); }
+        function updateSeed() {
+            const n = parseInt(document.getElementById('seed-input').value);
+            if (n && n > 0) { flow.set({ seed: n }); updateSeedDisplay(); } else updateSeedDisplay();
+        }
+        function previousSeed() { flow.set({ seed: Math.max(1, params.seed - 1) }); updateSeedDisplay(); }
+        function nextSeed() { flow.set({ seed: params.seed + 1 }); updateSeedDisplay(); }
+        function randomSeedAndUpdate() { flow.set({ seed: Math.floor(Math.random() * 999999) + 1 }); updateSeedDisplay(); }
+
+        // Actions
+        function regenerate() { flow.restart(); flow.update(0); }
+        function togglePause() { paused = !paused; document.getElementById('pause-btn').textContent = paused ? 'Resume' : 'Pause'; }
+        function downloadPng() { saveCanvas('zdt-flow-seed-' + params.seed, 'png'); }
+        function openHeroPreview() { window.open('./hero-preview.html' + location.hash, '_blank'); }
+        function resetParameters() {
+            prot.veil = DEFAULTS.veil; prot.scrim = DEFAULTS.scrim; protect = false;
+            document.getElementById('protect').checked = false;
+            flow.set({ ...DEFAULTS, veil: 0, scrim: 0 }); buildControls(); updateSeedDisplay();
+        }
+        window.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); togglePause(); } });
+    </script>
+</body>
+</html>

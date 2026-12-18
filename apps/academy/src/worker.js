@@ -4,13 +4,23 @@ import { redirect, jsonResponse } from "../../../shared/html.js";
 import { renderMarkdown } from "../../../shared/markdown.js";
 import { nonce } from "./ui.js";
 import * as S from "./student.js";
+import * as P from "./pay.js";
 import { handleAdmin } from "./admin.js";
+import * as L from "./learning.js";
+import * as M from "./mail.js";
+import * as B from "./badges.js";
+import * as LP from "./landing.js";
+import { isLegal, legalPage } from "./legal.js";
+import { activityPage } from "./activities.js";
+import * as W from "./workshop.js";
+import { render } from "./ui.js";
+import { esc } from "../../../shared/html.js";
 
-const ROBOTS = "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /dashboard\nDisallow: /account\nDisallow: /learn/\n";
+const ROBOTS = "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /dashboard\nDisallow: /account\nDisallow: /learn/\nDisallow: /orders\nDisallow: /payment/\nSitemap: https://academy.zionstand.com/sitemap.xml\n";
 const forbidden = () => new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, exec) {
     if (!env.DB) return new Response("Academy is not configured.", { status: 503 });
     const url = new URL(request.url);
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/";
@@ -19,21 +29,35 @@ export default {
     try {
       const session = await A.getSession(env.DB, request);
       const flash = url.searchParams.get("ok") ? { type: "ok", text: url.searchParams.get("ok") } : url.searchParams.get("err") ? { type: "err", text: url.searchParams.get("err") } : null;
-      const ctx = { session, n: nonce(), path, flash };
+      const ctx = { session, n: nonce(), path, flash, wait: (p) => exec?.waitUntil ? exec.waitUntil(p) : p };
       const needLogin = () => redirect(`/login?next=${encodeURIComponent(path + url.search)}`);
 
       if (method === "GET" || method === "HEAD") {
-        if (path === "/") return S.catalog(env, ctx);
+        if (path === "/") return LP.home(env, ctx);
+        if (path === "/courses") return LP.courses(env, ctx);
+        if (path === "/workshop") return W.workshopPage(env, ctx, url);
+        if (path === "/workshop/calendar.ics") return W.workshopCalendar(env);
+        if (path === "/sitemap.xml") return LP.sitemap(env, url.origin);
+        if (isLegal(path)) return legalPage(ctx, path);
+        if (path.startsWith("/activities/")) return activityPage(path.slice(12)) || S.notFound(ctx);
         let m;
         if ((m = path.match(/^\/courses\/([a-z0-9-]+)$/))) return S.coursePage(env, ctx, m[1]);
         if ((m = path.match(/^\/learn\/([a-z0-9-]+)\/(\d+)$/))) return S.lessonPage(env, ctx, m[1], Number(m[2]));
+        if ((m = path.match(/^\/learn\/([a-z0-9-]+)\/m\/(\d+)$/))) return L.checkpointPage(env, ctx, m[1], Number(m[2]), url);
+        if ((m = path.match(/^\/certificates\/(ZA-[A-Z0-9]{10})$/))) return L.certificatePage(env, ctx, m[1], url);
+        if ((m = path.match(/^\/learners\/([a-z0-9]{6,12})$/))) return B.publicProfile(env, ctx, m[1]);
         if (path === "/login") return session ? redirect("/dashboard") : S.loginPage(ctx, { next: url.searchParams.get("next") || "" });
         if (path === "/signup") return session ? redirect("/dashboard") : S.signupPage(ctx, { next: url.searchParams.get("next") || "" });
         if (path === "/setup") return S.setupGet(env, ctx, url, false);
         if (path === "/reset") return S.setupGet(env, ctx, url, true);
-        if (!session) return path === "/dashboard" || path === "/account" || path.startsWith("/admin") ? needLogin() : S.notFound(ctx);
+        if (path === "/forgot") return session ? redirect("/account") : S.forgotPage(env, ctx);
+        if (path === "/email/off") return emailOff(env, ctx, url, false);
+        if (path === "/payment/callback") return P.callback(env, ctx, url);
+        if (path === "/orders" && session) return P.myOrders(env, ctx);
+        if (!session) return path === "/badges" || path === "/dashboard" || path === "/orders" || path === "/account" || path.startsWith("/admin") ? needLogin() : S.notFound(ctx);
         if (path === "/dashboard") return S.dashboard(env, ctx);
-        if (path === "/account") return S.accountPage(ctx, flash);
+        if (path === "/badges") return B.badgesPage(env, ctx);
+        if (path === "/account") return S.accountPage(env, ctx, flash);
         if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(request, env, ctx, url, path, null);
         return S.notFound(ctx);
       }
@@ -43,6 +67,10 @@ export default {
         if (path === "/signup") return S.signupPost(request, env, ctx);
         if (path === "/setup") return S.setupPost(request, env, ctx, false);
         if (path === "/reset") return S.setupPost(request, env, ctx, true);
+        if (path === "/forgot") return S.forgotPost(request, env, ctx);
+        if (path === "/email/off") return emailOff(env, ctx, url, true); // one-click unsubscribe (RFC 8058): the token is the proof
+        if (path === "/workshop") return A.originOk(request) ? W.workshopPost(request, env, ctx, url) : forbidden(); // public form, same-origin only
+        if (path === "/webhooks/paystack") return P.webhook(request, env); // signed by Paystack, no session or CSRF
         if (!session) return forbidden();
         if (!A.originOk(request)) return forbidden();
         if (path === "/admin/preview") {
@@ -55,16 +83,47 @@ export default {
         if (!A.csrfOk(session, f)) return forbidden();
         if (path === "/logout") { await A.destroySession(env.DB, request); return redirect("/", 303, { "set-cookie": A.clearCookie() }); }
         if (path === "/account") return S.accountPost(env, ctx, f, request);
+        if (path === "/account/emails") return S.emailPrefsPost(env, ctx, f);
+        if (path === "/badges/profile") return B.profilePost(env, ctx, f);
         let m;
         if ((m = path.match(/^\/courses\/([a-z0-9-]+)\/enroll$/))) return S.enroll(env, ctx, m[1]);
+        if ((m = path.match(/^\/courses\/([a-z0-9-]+)\/checkout$/))) return P.checkout(request, env, ctx, m[1]);
         if ((m = path.match(/^\/learn\/([a-z0-9-]+)\/(\d+)\/complete$/))) return S.toggleComplete(env, ctx, m[1], Number(m[2]));
+        if ((m = path.match(/^\/learn\/([a-z0-9-]+)\/m\/(\d+)\/quiz$/))) return L.quizPost(env, ctx, m[1], Number(m[2]), f);
+        if ((m = path.match(/^\/learn\/([a-z0-9-]+)\/m\/(\d+)\/assignment$/))) return L.assignmentPost(env, ctx, m[1], Number(m[2]), f);
         if (path.startsWith("/admin/")) return handleAdmin(request, env, ctx, url, path, f);
         return S.notFound(ctx);
       }
       return new Response("Method not allowed", { status: 405 });
     } catch (e) {
       console.error("academy error", e?.stack || e?.message);
-      return new Response("Something went wrong. Please go back and try again.", { status: 500, headers: { "content-type": "text/plain" } });
+      return errorPage();
     }
   },
+
+  // Daily at 07:00 UTC (08:00 in Lagos): lesson reminders.
+  async scheduled(event, env, exec) {
+    if (!env.DB) return;
+    exec.waitUntil(M.dailyReminders(env).then((r) => console.log("daily reminders", JSON.stringify(r))).catch((e) => console.error("daily reminders failed", e?.stack || e?.message)));
+  },
 };
+
+// Branded error page that needs no database, so it still works when D1 is the problem.
+function errorPage() {
+  try {
+    return render({ session: null, n: nonce(), status: 500, title: "Something went wrong | Zionstand Academy", robots: "noindex", body: `<section class="section"><div class="wrap" style="text-align:center;max-width:620px"><h1>Something went wrong</h1><p class="muted" style="margin:12px 0 22px">This is on our side, not yours. Please go back and try again in a minute. Your progress is saved. If it keeps happening, email <a href="mailto:info@zionstand.com">info@zionstand.com</a> and tell us what you were doing.</p><a class="btn" href="/">Go to the home page</a></div></section>` });
+  } catch {
+    return new Response("Something went wrong. Please go back and try again.", { status: 500, headers: { "content-type": "text/plain" } });
+  }
+}
+
+async function emailOff(env, ctx, url, post) {
+  const id = url.searchParams.get("u") || "", t = url.searchParams.get("t") || "";
+  const box = (h) => render({ ...ctx, title: "Email settings | Zionstand Academy", robots: "noindex", body: `<div class="authbox"><div class="card">${h}</div></div>` });
+  if (post) {
+    const u = await M.optOutUser(env, id, t);
+    if (!u) return new Response("This link is not valid.", { status: 400, headers: { "content-type": "text/plain" } });
+    return box(`<h1 style="font-size:1.6rem">Reminders are off</h1><p class="muted" style="margin-top:8px">We will not send lesson reminders or course news to ${esc(u.email)}. You will still get account emails such as receipts and password resets. You can turn reminders back on from your <a href="/account">account page</a>.</p>`);
+  }
+  return box(`<h1 style="font-size:1.6rem">Stop lesson reminders?</h1><p class="muted" style="margin-top:8px">You will still get account emails such as receipts and password resets.</p><form method="post" action="/email/off?u=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}"><p style="margin-top:18px"><button class="btn" type="submit">Stop reminders</button></p></form>`);
+}

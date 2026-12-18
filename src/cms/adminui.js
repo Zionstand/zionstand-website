@@ -56,6 +56,7 @@ const NAV = [
   ["/admin/posts", "Blog posts"],
   ["/admin/content", "Site content"],
   ["/admin/media", "Media"],
+  ["/admin/workshop", "Workshop"],
   ["/admin/team", "Team"],
   ["/admin/account", "My account"],
 ];

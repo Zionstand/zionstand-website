@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { build as esbuild } from "esbuild";
 import { PRODUCTS } from "../src/products.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -17,8 +18,14 @@ cpSync(join(root, "site/static"), out, { recursive: true });
 mkdirSync(join(out, "assets/vendor"), { recursive: true });
 for (const f of ["gsap.min.js", "ScrollTrigger.min.js"]) cpSync(join(root, "node_modules/gsap/dist", f), join(out, "assets/vendor", f));
 
+// Hero art: the shared generative core plus the small glue that runs it on the homepage.
+writeFileSync(join(out, "assets/hero-art.js"), readFileSync(join(root, "tools/hero-art/zdt-flow.js"), "utf8") + readFileSync(join(root, "site/hero-art-glue.js"), "utf8"));
+
+// Orb: Three.js bundled into one lazy-loaded file, only fetched when the section nears the viewport.
+await esbuild({ entryPoints: [join(root, "site/orb-three.src.js")], bundle: true, minify: true, format: "iife", globalName: "ZdtOrb", target: "es2019", legalComments: "none", outfile: join(out, "assets/orb-three.js") });
+
 const hash = (f) => createHash("md5").update(readFileSync(join(out, f))).digest("hex").slice(0, 8);
-const V = { css: hash("assets/site.css"), js: hash("assets/site.js"), gsap: hash("assets/vendor/gsap.min.js") };
+const V = { css: hash("assets/site.css"), js: hash("assets/site.js"), gsap: hash("assets/vendor/gsap.min.js"), art: hash("assets/hero-art.js"), orb: hash("assets/orb-three.js"), orbjs: hash("assets/orb-story.js") };
 const SITE = "https://zionstand.com";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -34,9 +41,9 @@ const productCards = PRODUCTS.map((p) => {
   const ext = p.ctaHref ? "" : ` target="_blank" rel="noopener"`;
   return `
 <article class="product${soon ? " soon" : ""}" data-product="${p.id}">
-  <div class="product-top">${chip}<span class="muted mono">${esc(p.url.replace("https://", ""))}</span></div>
-  <h3>${esc(p.name)}</h3><p data-cms="product.${p.id}.text" data-cms-label="${esc(p.name)}: description">${esc(p.tagline)}</p>
-  <a class="link" href="${esc(href)}"${ext}><span data-cms="product.${p.id}.cta" data-cms-label="${esc(p.name)}: link text">${esc(p.cta || "Open " + p.name)}</span> <span aria-hidden="true">&rarr;</span></a>
+  <div><h3>${esc(p.name)}</h3><span class="domain">${esc(p.url.replace("https://", ""))}</span></div>
+  <p data-cms="product.${p.id}.text" data-cms-label="${esc(p.name)}: description">${esc(p.tagline)}</p>
+  <div class="product-side">${chip}<a class="link" href="${esc(href)}"${ext}><span data-cms="product.${p.id}.cta" data-cms-label="${esc(p.name)}: link text">${esc(p.cta || "Open " + p.name)}</span></a></div>
 </article>`;
 }).join("\n");
 
@@ -52,7 +59,7 @@ for (const f of readdirSync(join(root, "site/pages")).filter((f) => f.endsWith("
   const slug = f.replace(".html", "");
   const path = slug === "index" ? "/" : slug === "404" ? "/404" : `/${slug}/`;
   const title = m ? m[1] : "Zionstand Digital Technologies";
-  const body = raw.replace(/^<!--title:.*?-->\n?/, "").replaceAll("{{PRODUCT_CARDS}}", productCards);
+  const body = raw.replace(/^<!--title:.*?-->\n?/, "").replaceAll("{{PRODUCT_CARDS}}", productCards).replaceAll("{{v_art}}", V.art).replaceAll("{{v_orb}}", V.orb).replaceAll("{{v_orbjs}}", V.orbjs);
   pages[path] = render(layout, {
     title: slug === "index" ? title : `${title} | Zionstand`,
     desc: m ? m[2] : "", canonical: SITE + (path === "/404" ? "/" : path), path, body,

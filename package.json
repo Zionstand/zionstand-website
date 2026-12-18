@@ -8,10 +8,12 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
+    "esbuild": "0.24.0",
     "wrangler": "^4.0.0"
   },
   "dependencies": {
     "gsap": "^3.13.0",
-    "marked": "^15.0.12"
+    "marked": "^15.0.12",
+    "three": "0.170.0"
   }
 }

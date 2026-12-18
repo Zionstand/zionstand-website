@@ -21,7 +21,7 @@ async function list(env) {
   const cards = posts.length
     ? `<div class="grid g3">${posts.map(postCard).join("")}</div>`
     : `<p class="muted">${failed ? "Articles are temporarily unavailable. Please try again shortly." : "No articles yet. Check back soon."}</p>`;
-  const body = `<section class="page-head has-img" style="--img:url(/assets/photos/touch-light.jpg)"><div class="wrap"><span class="eyebrow" style="color:var(--red-hi)">Insights</span><h1>Ideas worth acting on</h1><p>Articles and perspectives on technology, data, AI and digital operations.</p></div></section><section class="section"><div class="wrap">${cards}</div></section>`;
+  const body = `<section class="page-head has-img" style="--img:url(/assets/photos/touch-light.jpg)"><div class="wrap"><h1>Ideas worth acting on</h1><p>Articles and perspectives on technology, data, AI and digital operations.</p></div></section><section class="section"><div class="wrap">${cards}</div></section>`;
   return serveShell(env, {
     title: "Insights | Zionstand",
     desc: "Articles and perspectives on digital transformation, AI and digital operations from Zionstand.",
@@ -44,7 +44,7 @@ async function post(env, slug) {
   const head =
     `<meta property="og:type" content="article">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ""}` +
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
-  const body = `<section class="page-head"><div class="wrap"><a class="link" href="/insights/" style="color:var(--red-hi)">&larr; All insights</a><h1 style="margin-top:14px;max-width:22ch">${esc(p.title)}</h1><p class="post-meta" style="color:#aab0c2;margin-top:14px">${esc(fmtDate(p.published_at))} &middot; ${readingMinutes(p.body_md)} min read &middot; ${esc(p.author || "ZDT")}</p></div></section>
+  const body = `<section class="page-head"><div class="wrap"><a class="link" href="/insights/" style="color:var(--red-hi)">All insights</a><h1 style="margin-top:14px;max-width:22ch">${esc(p.title)}</h1><p class="post-meta" style="color:#aab0c2;margin-top:14px">${esc(fmtDate(p.published_at))} &middot; ${readingMinutes(p.body_md)} min read &middot; ${esc(p.author || "ZDT")}</p></div></section>
 <article class="section"><div class="wrap">${p.cover ? `<div class="post-hero"><img src="${esc(p.cover)}" alt="" width="1600" height="900"></div>` : ""}<div class="prose post-body">${renderMarkdown(p.body_md)}</div>
 ${tags.length ? `<p class="post-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}
 <p style="margin-top:36px"><a class="btn" href="/contact/">Talk to us about this</a></p></div></article>`;

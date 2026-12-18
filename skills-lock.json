@@ -1,0 +1,37 @@
+{
+  "skills": {
+    "algorithmic-art": {
+      "computedHash": "4a85abfeaa09f2dd2c4b76c85d57b65f61dc10d55c3cca245989cee8897c2be5",
+      "source": "../anthropics/skills",
+      "sourceType": "local"
+    },
+    "design-taste-frontend": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "no-ai-design-slop": {
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "optimize-web-animations": {
+      "computedHash": "6de055f884822f1117010d24e1e678f0cfd2d24e527abce0ea75bd34d3d48718",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "scroll-3d-scene-tour": {
+      "computedHash": "2f42b81b40920dd186d01afdd309f4e417330cace9b1b4b867d8f69280933c6d",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    },
+    "scroll-world-storytelling": {
+      "computedHash": "6587379aa49ae8972bba02f10e3091b191c953f22ff77c6ff792e06aa0aac8dd",
+      "source": "../mengto/skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
