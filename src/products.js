@@ -26,10 +26,10 @@ export const PRODUCTS = [
     id: "academy",
     name: "Academy",
     tagline:
-      "Practical courses on AI, automation and digital operations, taught from real client work. Free and paid lessons in video and text. Join the list to get first access.",
+      "Practical courses on AI, automation and digital operations, taught from real client work. Free and paid lessons in video and text.",
     url: "https://academy.zionstand.com",
-    state: "soon",
-    cta: "Join the waitlist",
-    ctaHref: "/academy/#waitlist",
+    check: "https://academy.zionstand.com",
+    state: "live",
+    cta: "Open Academy",
   },
 ];
